@@ -1,5 +1,9 @@
 name: CI/CD Pipeline
 
+# Every tree is tested once (owner's rule RS261124-4): a pull request run tests the
+# merge ref, the tree main gets, and main changes only through pull requests, so a
+# push to main (a merge) runs no tests. It only builds and
+# pushes the image; a manual run still tests first.
 on:
   push:
     branches: ['main', 'master']
@@ -13,6 +17,7 @@ env:
 
 jobs:
   test:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1
@@ -34,8 +39,8 @@ jobs:
         run: pnpm test
 
   # Builds the production image without pushing it and tests it in a browser,
-  # on pull requests and before every deploy, so a broken Dockerfile or bundle
-  # fails here instead of on the deploy after the merge
+  # on pull requests and before a manual deploy, so a broken Dockerfile or bundle
+  # fails here instead of on the deploy after the merge. Skipped with test on a push.
   docker-build:
     needs: test
     runs-on: ubuntu-latest
@@ -100,7 +105,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    # On a push test and docker-build are skipped and this job still runs; on a
+    # manual run it waits for them and stops if either fails.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 

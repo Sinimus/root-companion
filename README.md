@@ -42,7 +42,7 @@ pnpm settings live in `pnpm-workspace.yaml`: `minimumReleaseAge` (3 days), exact
 
 ## Tests and lint
 
-CI runs these in this order on every push and pull request to `main` or `master`:
+CI runs these in this order on every pull request to `main` or `master` and on a manual run (a merge does not run them again: the pull request tested that tree):
 
 ```bash
 pnpm install --frozen-lockfile
@@ -67,9 +67,9 @@ The app is served on `http://localhost:3000`. The compose file builds the local 
 
 The workflow `.github/workflows/ci-cd.yml` has three jobs.
 
-1. **test**: checkout, pnpm, Node 24, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm format:check`, `pnpm test`. Runs on pushes and pull requests to `main` or `master`, and on manual dispatch.
-2. **docker-build**: runs after `test` passes, on pull requests and on pushes to `main` or `master`. It builds the production image from the Dockerfile without pushing it, checks that the container answers on port 3000 and serves `/sw.js`, and runs the Playwright browser test against it: every page in `e2e/routes.json` must render its heading (or a button on pages without one) from the bundle without a JavaScript or console error, and one test opens a tool from the menu and switches the rules to the glossary. A broken Dockerfile or bundle fails here before anything is deployed.
-3. **build-and-push**: runs only after `test` and `docker-build` pass, and only for a push or manual dispatch on `main` or `master`. It logs in to GHCR with `GITHUB_TOKEN`, builds the Dockerfile and pushes `ghcr.io/<owner>/<repo>` with the tags `latest` and `sha-<short sha>`. It then sends a POST to the Coolify deploy API and fails the job unless the HTTP status is 2xx. The request authenticates with the repository secret `COOLIFY_TOKEN`.
+1. **test**: checkout, pnpm, Node 24, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm format:check`, `pnpm test`. Runs on pull requests to `main` or `master` and on manual dispatch, not on a push (each tree is tested once).
+2. **docker-build**: runs after `test` passes, on pull requests and on manual dispatch. It builds the production image from the Dockerfile without pushing it, checks that the container answers on port 3000 and serves `/sw.js`, and runs the Playwright browser test against it: every page in `e2e/routes.json` must render its heading (or a button on pages without one) from the bundle without a JavaScript or console error, and one test opens a tool from the menu and switches the rules to the glossary. A broken Dockerfile or bundle fails here before anything is deployed.
+3. **build-and-push**: runs only for a push or manual dispatch on `main` or `master`; on a manual run it waits for `test` and `docker-build` and stops if either fails, on a push they are skipped. It logs in to GHCR with `GITHUB_TOKEN`, builds the Dockerfile and pushes `ghcr.io/<owner>/<repo>` with the tags `latest` and `sha-<short sha>`. It then sends a POST to the Coolify deploy API and fails the job unless the HTTP status is 2xx. The request authenticates with the repository secret `COOLIFY_TOKEN`.
 
 Pull requests run the test and docker-build jobs; only a push or manual dispatch on `main` or `master` deploys. To redeploy without a commit, start the workflow manually from the Actions tab.
 
