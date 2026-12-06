@@ -38,7 +38,7 @@ pnpm start
 
 `public/sw.js` is a self-removing service worker. The app used to be a PWA; browsers that still have the old worker installed fetch this file, which clears their caches and unregisters the worker. It can be deleted once no such browser is left.
 
-pnpm settings live in `pnpm-workspace.yaml`: `minimumReleaseAge` (7 days), exact versions on `pnpm add` and the install scripts that are skipped. Versions in `package.json` are exact, without `^` or `~`.
+pnpm settings live in `pnpm-workspace.yaml`: `minimumReleaseAge` (3 days), exact versions on `pnpm add` and the install scripts that are skipped. Versions in `package.json` are exact, without `^` or `~`.
 
 ## Tests and lint
 
