@@ -47,10 +47,14 @@ export function TurnGuide({ guide }: Props) {
     const savedPhase = localStorage.getItem(`root_phase_${guide.factionId}`);
     const savedSteps = localStorage.getItem(`root_steps_${guide.factionId}`);
 
-    if (savedPhase) setActivePhaseIdx(parseInt(savedPhase));
+    if (savedPhase) {
+      const parsed = parseInt(savedPhase, 10);
+      const maxPhaseIdx = guide.phases.length;
+      setActivePhaseIdx(Number.isNaN(parsed) ? 0 : Math.min(Math.max(parsed, 0), maxPhaseIdx));
+    }
     if (savedSteps) setCompletedSteps(new Set(JSON.parse(savedSteps)));
     setIsLoaded(true);
-  }, [guide.factionId]);
+  }, [guide.factionId, guide.phases.length]);
 
   // Save state on change
   useEffect(() => {

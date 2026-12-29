@@ -82,28 +82,20 @@ describe('TurnGuide saved progress (root_phase_<faction>, root_steps_<faction>)'
     expect(localStorage.getItem('root_steps_marquise')).toContain('setup-0');
   });
 
-  test.failing(
-    'RULE CONFLICT: a saved phase index that is not a number does not crash the TurnGuide (saved state)',
-    () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      localStorage.setItem('root_phase_marquise', 'not-a-number');
-      // saved state must be validated: an invalid phase index must not crash the guide
-      // RULE CONFLICT: code stores NaN and renders allPhases[NaN].color
-      expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
-      expect(screen.getByRole('heading', { name: 'Setup' })).toBeInTheDocument();
-    },
-  );
+  it('a saved phase index that is not a number does not crash the TurnGuide (saved state)', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('root_phase_marquise', 'not-a-number');
+    // saved state must be validated: an invalid phase index must not crash the guide
+    expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
+    expect(screen.getByRole('heading', { name: 'Setup' })).toBeInTheDocument();
+  });
 
-  test.failing(
-    'RULE CONFLICT: a saved phase index past the last phase does not crash the TurnGuide (saved state)',
-    () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      localStorage.setItem('root_phase_marquise', '99');
-      // saved state must be validated: an out-of-range phase index must not crash the guide
-      // RULE CONFLICT: code renders allPhases[99].color (undefined)
-      expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
-    },
-  );
+  it('a saved phase index past the last phase does not crash the TurnGuide (saved state)', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('root_phase_marquise', '99');
+    // saved state must be validated: an out-of-range phase index must not crash the guide
+    expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
+  });
 
   test.failing(
     'RULE CONFLICT: damaged saved steps JSON does not crash the TurnGuide (saved state)',
