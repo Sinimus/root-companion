@@ -24,6 +24,18 @@ import { HIRELINGS_DATA } from '@/data/hirelings';
 import { LANDMARKS_DATA } from '@/data/landmarks';
 import { clsx } from 'clsx';
 
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+const isGameSession = (value: unknown): value is IGameSession => {
+  if (typeof value !== 'object' || value === null) return false;
+  const session = value as Record<string, unknown>;
+  if (!isStringArray(session.activeFactionIds)) return false;
+  if (session.hirelings !== undefined && !isStringArray(session.hirelings)) return false;
+  if (session.landmarks !== undefined && !isStringArray(session.landmarks)) return false;
+  return true;
+};
+
 export default function Home() {
   const [activeSession, setActiveSession] = useState<IGameSession | null>(null);
 
@@ -31,9 +43,14 @@ export default function Home() {
     const saved = localStorage.getItem('root_active_session');
     if (saved) {
       try {
-        setActiveSession(JSON.parse(saved));
+        const parsed: unknown = JSON.parse(saved);
+        if (isGameSession(parsed)) {
+          setActiveSession(parsed);
+        } else {
+          localStorage.removeItem('root_active_session');
+        }
       } catch {
-        // Ignore error
+        localStorage.removeItem('root_active_session');
       }
     }
   }, []);

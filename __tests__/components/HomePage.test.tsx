@@ -67,14 +67,10 @@ describe('Home page saved session (root_active_session)', () => {
     expect(screen.getByText('Eyrie')).toBeInTheDocument();
   });
 
-  test.failing(
-    'RULE CONFLICT: a saved session with a damaged activeFactionIds list does not crash the home page',
-    () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      localStorage.setItem('root_active_session', JSON.stringify({ activeFactionIds: null }));
-      // saved state must be validated: a damaged list must not crash the page
-      // RULE CONFLICT: code throws TypeError reading activeFactionIds.map on null
-      expect(() => render(<Home />)).not.toThrow();
-    },
-  );
+  it('a saved session with a damaged activeFactionIds list does not crash the home page', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('root_active_session', JSON.stringify({ activeFactionIds: null }));
+    // saved state must be validated: a damaged list must not crash the page
+    expect(() => render(<Home />)).not.toThrow();
+  });
 });
