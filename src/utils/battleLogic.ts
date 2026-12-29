@@ -18,7 +18,7 @@ export interface BattleInput {
   keeperHasRelic: boolean;
   hundredsWrathful: boolean;
   hundredsWarlord: boolean;
-  hundredsStubborn: boolean; // Hundreds defend in their warlord's clearing with Stubborn (14.7.7)
+  hundredsStubborn: boolean; // Hundreds ignore the first hit taken in their warlord's clearing (14.7.7)
   hundredsLoot: boolean; // Hundreds attacker declares a loot (14.2.5)
   eyrieCommander: boolean;
 }
@@ -197,6 +197,9 @@ export function resolveBattle(input: BattleInput): BattleResult {
   if (isKeeperAttacker && keeperHasRelic && defenderHits > 0) {
     defenderHits -= 1;
     notes.push('DEVOUT KNIGHTS: Keepers ignore 1 hit taken.');
+  } else if (isHundredsAttacker && hundredsStubborn && hundredsWarlord && defenderHits > 0) {
+    defenderHits -= 1;
+    notes.push('Stubborn: the Hundreds ignore the first hit taken (14.7.7).');
   }
 
   if (commandWarrenActive) {

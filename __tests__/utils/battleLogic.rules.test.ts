@@ -191,21 +191,29 @@ describe('Battle rules interactions (Law of Root 4.3 and faction rules)', () => 
     expect(result.defenderHits).toBe(1);
   });
 
-  test.failing(
-    'RULE CONFLICT: Stubborn ignores the first hit taken also as attacker in the warlord clearing (14.7.7)',
-    () => {
-      const result = resolve({
-        attackerId: 'hundreds',
-        defenderId: 'marquise',
-        hundredsStubborn: true,
-        hundredsWarlord: true,
-        roll: { d1: 3, d2: 1 },
-      });
-      // Law 14.7.7: in battle in your warlord clearing, you ignore the first hit you take
-      // RULE CONFLICT: code returns 1 (Stubborn only applied when isHundredsDefender)
-      expect(result.defenderHits).toBe(0);
-    },
-  );
+  it('Stubborn ignores the first hit taken also as attacker in the warlord clearing (14.7.7)', () => {
+    const result = resolve({
+      attackerId: 'hundreds',
+      defenderId: 'marquise',
+      hundredsStubborn: true,
+      hundredsWarlord: true,
+      roll: { d1: 3, d2: 1 },
+    });
+    // Law 14.7.7: in battle in your warlord clearing, you ignore the first hit you take
+    expect(result.defenderHits).toBe(0);
+  });
+
+  it('does not reduce hits for a Stubborn Hundreds attacker without the warlord (14.7.7)', () => {
+    const result = resolve({
+      attackerId: 'hundreds',
+      defenderId: 'marquise',
+      hundredsStubborn: true,
+      hundredsWarlord: false,
+      roll: { d1: 3, d2: 1 },
+    });
+    // Law 14.7.7: without the warlord in the clearing, the first hit is not ignored
+    expect(result.defenderHits).toBe(1);
+  });
 
   it('does not combine Devout Knights and Stubborn on the same side (14.7.7)', () => {
     const bothFlags = resolve({

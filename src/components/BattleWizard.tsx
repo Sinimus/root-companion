@@ -76,6 +76,7 @@ export function BattleWizard({ defaultAttackerId, onClose }: BattleProps) {
   const [hundredsWrathful, setHundredsWrathful] = useState(false);
   const [hundredsWarlord, setHundredsWarlord] = useState(true);
   const [hundredsStubborn, setHundredsStubborn] = useState(true); // starting mood (14.3.4)
+  const [hundredsStubbornAttacker, setHundredsStubbornAttacker] = useState(false);
   const [hundredsLoot, setHundredsLoot] = useState(false);
   const [eyrieCommander, setEyrieCommander] = useState(false);
 
@@ -112,7 +113,7 @@ export function BattleWizard({ defaultAttackerId, onClose }: BattleProps) {
         keeperHasRelic,
         hundredsWrathful,
         hundredsWarlord,
-        hundredsStubborn,
+        hundredsStubborn: isHundredsAttacker ? hundredsStubbornAttacker : hundredsStubborn,
         hundredsLoot,
         eyrieCommander,
       })
@@ -492,23 +493,44 @@ export function BattleWizard({ defaultAttackerId, onClose }: BattleProps) {
                   />
                 </label>
                 {hundredsWarlord && (
-                  <label
-                    htmlFor={`${uid}-hundreds-wrathful`}
-                    className="flex items-center justify-between cursor-pointer hover:bg-gray-800/50 p-1 rounded-sm"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Flame className="w-4 h-4 text-red-500" />
-                      <span className="text-sm text-red-300">Wrathful Mood?</span>
-                      <Tooltip text="Warlord gives +1 hit when attacking." />
-                    </div>
-                    <input
-                      id={`${uid}-hundreds-wrathful`}
-                      type="checkbox"
-                      checked={hundredsWrathful}
-                      onChange={(e) => setHundredsWrathful(e.target.checked)}
-                      className="accent-red-500 w-4 h-4"
-                    />
-                  </label>
+                  <>
+                    <label
+                      htmlFor={`${uid}-hundreds-wrathful`}
+                      className="flex items-center justify-between cursor-pointer hover:bg-gray-800/50 p-1 rounded-sm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Flame className="w-4 h-4 text-red-500" />
+                        <span className="text-sm text-red-300">Wrathful Mood?</span>
+                        <Tooltip text="Warlord gives +1 hit when attacking." />
+                      </div>
+                      <input
+                        id={`${uid}-hundreds-wrathful`}
+                        type="checkbox"
+                        checked={hundredsWrathful}
+                        onChange={(e) => setHundredsWrathful(e.target.checked)}
+                        className="accent-red-500 w-4 h-4"
+                      />
+                    </label>
+                    <label
+                      htmlFor={`${uid}-hundreds-stubborn-attacker`}
+                      className="flex items-center justify-between cursor-pointer hover:bg-gray-800/50 p-1 rounded-sm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-orange-500" />
+                        <span className="text-sm text-orange-200">
+                          Stubborn (warlord's clearing)
+                        </span>
+                        <Tooltip text="Ignore the first hit taken in the warlord's clearing (14.7.7)." />
+                      </div>
+                      <input
+                        id={`${uid}-hundreds-stubborn-attacker`}
+                        type="checkbox"
+                        checked={hundredsStubbornAttacker}
+                        onChange={(e) => setHundredsStubbornAttacker(e.target.checked)}
+                        className="accent-orange-500 w-4 h-4"
+                      />
+                    </label>
+                  </>
                 )}
               </div>
             )}
