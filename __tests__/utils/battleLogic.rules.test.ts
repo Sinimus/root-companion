@@ -162,21 +162,39 @@ describe('Battle rules interactions (Law of Root 4.3 and faction rules)', () => 
     expect(result.attackerHits).toBe(3);
   });
 
-  test.failing(
-    'RULE CONFLICT: Devout Knights requires at least one Keeper warrior in the clearing (15.2.4)',
-    () => {
-      const result = resolve({
-        attackerId: 'marquise',
-        defenderId: 'keepers',
-        keeperHasRelic: true,
-        defenderWarriors: 0,
-        roll: { d1: 3, d2: 2 },
-      });
-      // Law 15.2.4: no Keeper warrior in the clearing of battle, so no hit is ignored
-      // RULE CONFLICT: code returns 2 (keeperHasRelic ignores defenderWarriors === 0)
-      expect(result.attackerHits).toBe(3);
-    },
-  );
+  it('Devout Knights requires at least one Keeper warrior in the clearing (15.2.4)', () => {
+    const defenseless = resolve({
+      attackerId: 'marquise',
+      defenderId: 'keepers',
+      keeperHasRelic: true,
+      isDefenseless: true,
+      defenderWarriors: 0,
+      roll: { d1: 3, d2: 2 },
+    });
+    // Law 15.2.4: no Keeper warrior in the clearing of battle, so no hit is ignored
+    // Law 4.3.5.II: defenseless defender gives the attacker +1 extra hit (3 rolled + 1)
+    expect(defenseless.attackerHits).toBe(4);
+
+    const noWarriors = resolve({
+      attackerId: 'marquise',
+      defenderId: 'keepers',
+      keeperHasRelic: true,
+      defenderWarriors: 0,
+      roll: { d1: 3, d2: 2 },
+    });
+    // Law 15.2.4: no Keeper warrior in the clearing of battle, so no hit is ignored
+    expect(noWarriors.attackerHits).toBe(3);
+
+    const keepersAttack = resolve({
+      attackerId: 'keepers',
+      defenderId: 'marquise',
+      keeperHasRelic: true,
+      attackerWarriors: 0,
+      roll: { d1: 3, d2: 2 },
+    });
+    // Law 15.2.4: no Keeper warrior in the clearing of battle, so no hit is ignored
+    expect(keepersAttack.defenderHits).toBe(2);
+  });
 
   it('lets Stubborn Hundreds defender ignore the first hit taken (14.7.7)', () => {
     const result = resolve({
