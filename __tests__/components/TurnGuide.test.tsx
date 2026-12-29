@@ -97,25 +97,17 @@ describe('TurnGuide saved progress (root_phase_<faction>, root_steps_<faction>)'
     expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
   });
 
-  test.failing(
-    'RULE CONFLICT: damaged saved steps JSON does not crash the TurnGuide (saved state)',
-    () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      localStorage.setItem('root_steps_marquise', '[not-json');
-      // saved state must be validated: malformed steps JSON must not crash the guide
-      // RULE CONFLICT: code calls JSON.parse without a try/catch in the effect
-      expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
-    },
-  );
+  it('damaged saved steps JSON does not crash the TurnGuide (saved state)', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('root_steps_marquise', '[not-json');
+    // saved state must be validated: malformed steps JSON must not crash the guide
+    expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
+  });
 
-  test.failing(
-    'RULE CONFLICT: a saved steps value that is JSON but not a list does not crash the TurnGuide (saved state)',
-    () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      localStorage.setItem('root_steps_marquise', JSON.stringify({ step: true }));
-      // saved state must be validated: a non-list steps value must not crash the guide
-      // RULE CONFLICT: new Set(object) throws because a plain object is not iterable
-      expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
-    },
-  );
+  it('a saved steps value that is JSON but not a list does not crash the TurnGuide (saved state)', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('root_steps_marquise', JSON.stringify({ step: true }));
+    // saved state must be validated: a non-list steps value must not crash the guide
+    expect(() => render(<TurnGuide guide={guide} />)).not.toThrow();
+  });
 });
