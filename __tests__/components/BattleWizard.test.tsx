@@ -197,4 +197,34 @@ describe('BattleWizard Component', () => {
       screen.queryByRole('checkbox', { name: /Foiled by attacker's ambush/ }),
     ).not.toBeInTheDocument();
   });
+
+  it('shows an unchecked Stubborn checkbox for the attacking Hundreds and applies it once checked (14.7.7)', () => {
+    render(<BattleWizard defaultAttackerId="hundreds" onClose={mockOnClose} />);
+
+    const stubborn = screen.getByRole('checkbox', { name: /Stubborn/ });
+    expect(stubborn).not.toBeChecked();
+
+    jest.spyOn(Math, 'random').mockReturnValueOnce(0.9).mockReturnValueOnce(0.3); // 3, 1
+    fireEvent.click(screen.getByText('FIGHT'));
+
+    let scores = screen.getAllByText(/[0-9]+/, { selector: '.text-5xl' });
+    // Law 4.3.3: defender deals the lower roll, not reduced while Stubborn is off
+    expect(scores[0]).toHaveTextContent('3');
+    expect(scores[1]).toHaveTextContent('1');
+
+    fireEvent.click(stubborn);
+
+    scores = screen.getAllByText(/[0-9]+/, { selector: '.text-5xl' });
+    // Law 14.7.7: with Stubborn checked the attacker ignores the first hit taken
+    expect(scores[1]).toHaveTextContent('0');
+  });
+
+  it('keeps the Stubborn checkbox checked by default for the defending Hundreds (14.7.7)', () => {
+    render(<BattleWizard defaultAttackerId="marquise" onClose={mockOnClose} />);
+
+    const defenderSelect = screen.getAllByRole('combobox')[1];
+    fireEvent.change(defenderSelect, { target: { value: 'hundreds' } });
+
+    expect(screen.getByRole('checkbox', { name: /Stubborn/ })).toBeChecked();
+  });
 });

@@ -18,7 +18,7 @@ export interface BattleInput {
   keeperHasRelic: boolean;
   hundredsWrathful: boolean;
   hundredsWarlord: boolean;
-  hundredsStubborn: boolean; // Hundreds defend in their warlord's clearing with Stubborn (14.7.7)
+  hundredsStubborn: boolean; // Hundreds ignore the first hit taken in their warlord's clearing (14.7.7)
   hundredsLoot: boolean; // Hundreds attacker declares a loot (14.2.5)
   eyrieCommander: boolean;
 }
@@ -186,7 +186,13 @@ export function resolveBattle(input: BattleInput): BattleResult {
 
   // DEVOUT KNIGHTS (Keepers) / STUBBORN (Hundreds): ignore the first hit taken; the
   // abilities do not combine, so at most one of them applies (14.7.7)
-  if (isKeeperDefender && keeperHasRelic && attackerHits > 0) {
+  if (
+    isKeeperDefender &&
+    keeperHasRelic &&
+    !isDefenseless &&
+    defenderWarriors !== 0 &&
+    attackerHits > 0
+  ) {
     attackerHits -= 1;
     notes.push('DEVOUT KNIGHTS: Keepers ignore 1 hit taken.');
   } else if (isHundredsDefender && hundredsStubborn && attackerHits > 0) {
@@ -194,9 +200,12 @@ export function resolveBattle(input: BattleInput): BattleResult {
     notes.push('Stubborn: the Hundreds ignore the first hit taken (14.7.7).');
   }
 
-  if (isKeeperAttacker && keeperHasRelic && defenderHits > 0) {
+  if (isKeeperAttacker && keeperHasRelic && attackerWarriors !== 0 && defenderHits > 0) {
     defenderHits -= 1;
     notes.push('DEVOUT KNIGHTS: Keepers ignore 1 hit taken.');
+  } else if (isHundredsAttacker && hundredsStubborn && hundredsWarlord && defenderHits > 0) {
+    defenderHits -= 1;
+    notes.push('Stubborn: the Hundreds ignore the first hit taken (14.7.7).');
   }
 
   if (commandWarrenActive) {
