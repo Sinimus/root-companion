@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { AdSetDraft } from '@/components/AdSetDraft';
 import { SetupWizard } from '@/components/SetupWizard'; // Reach Calculator
-import { dealsRandomSuits, dealSuitMarkers } from '@/utils/setupLogic';
+import { dealsRandomSuits, dealSuitMarkers, pickDemotedHirelings } from '@/utils/setupLogic';
 import { MapVisualizer } from '@/components/MapVisualizer';
 import {
   ArrowLeft,
@@ -53,6 +53,7 @@ export default function SetupPage() {
 
   const [suitMapping, setSuitMapping] = useState<Record<number, Suit> | undefined>(undefined);
   const [selectedHirelings, setSelectedHirelings] = useState<string[]>([]);
+  const [demotedHirelings, setDemotedHirelings] = useState<string[]>([]);
   const [selectedLandmarks, setSelectedLandmarks] = useState<string[]>([]);
 
   const maps = Object.values(MAPS);
@@ -78,7 +79,13 @@ export default function SetupPage() {
     // Randomize Hirelings (Need 3)
     if (config.useHirelings) {
       const shuffled = [...HIRELINGS_DATA].sort(() => Math.random() - 0.5).slice(0, 3);
-      setSelectedHirelings(shuffled.map((h) => h.id));
+      const ids = shuffled.map((h) => h.id);
+      setSelectedHirelings(ids);
+      // Law A.6.5 step 2: flip some to Demoted by player count (3: 1, 4: 2, 5+: 3)
+      setDemotedHirelings(pickDemotedHirelings(ids, config.playerCount));
+    } else {
+      setSelectedHirelings([]);
+      setDemotedHirelings([]);
     }
 
     // Randomize Landmarks (Need 1-2)
@@ -98,6 +105,7 @@ export default function SetupPage() {
       map: config.mapId,
       suitMapping,
       hirelings: selectedHirelings,
+      demotedHirelings,
       landmarks: selectedLandmarks,
       deck: config.deckId,
       startedAt: Date.now(),
@@ -376,6 +384,7 @@ export default function SetupPage() {
                             className="bg-purple-900/30 border border-purple-500/30 px-2 py-1 rounded-sm text-xs font-bold text-purple-200"
                           >
                             {HIRELINGS_DATA.find((h) => h.id === hid)?.name}
+                            {demotedHirelings.includes(hid) && ' (Demoted)'}
                           </span>
                         ))}
                       </div>
@@ -456,7 +465,11 @@ export default function SetupPage() {
                     Ensure a balanced game for {config.playerCount} players
                   </p>
                 </div>
-                <SetupWizard playerCount={config.playerCount} onFinish={handleSelectionFinish} />
+                <SetupWizard
+                  playerCount={config.playerCount}
+                  excludedFactionIds={excludedFactionIds}
+                  onFinish={handleSelectionFinish}
+                />
               </div>
             )}
           </div>

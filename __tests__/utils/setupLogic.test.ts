@@ -1,4 +1,9 @@
-import { dealsRandomSuits, dealSuitMarkers } from '@/utils/setupLogic';
+import {
+  dealsRandomSuits,
+  dealSuitMarkers,
+  demotedHirelingCount,
+  pickDemotedHirelings,
+} from '@/utils/setupLogic';
 import { Suit } from '@/types/engine';
 
 // Deterministic PRNG (mulberry32) so the deal can be asserted exactly.
@@ -55,5 +60,31 @@ describe('dealSuitMarkers (Law A.1 fair deal)', () => {
 
   it('two different seeds give different deals', () => {
     expect(dealSuitMarkers(mulberry32(1))).not.toEqual(dealSuitMarkers(mulberry32(2)));
+  });
+});
+
+describe('Demoted hirelings (Law A.6.5 step 2)', () => {
+  const ids = ['a', 'b', 'c'];
+
+  it('flips 1, 2 and 3 hirelings for 3, 4 and 5 or more players, none for 2', () => {
+    expect([2, 3, 4, 5, 6].map(demotedHirelingCount)).toEqual([0, 1, 2, 3, 3]);
+  });
+
+  it('picks that many distinct hirelings from the given ones, in their order', () => {
+    [2, 3, 4, 5, 6].forEach((players) => {
+      const demoted = pickDemotedHirelings(ids, players, mulberry32(players));
+      expect(demoted).toHaveLength(demotedHirelingCount(players));
+      expect(new Set(demoted).size).toBe(demoted.length);
+      expect(demoted.every((id) => ids.includes(id))).toBe(true);
+      expect(demoted).toEqual(ids.filter((id) => demoted.includes(id)));
+    });
+  });
+
+  it('chooses at random: every hireling can be the demoted one with 3 players', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      pickDemotedHirelings(ids, 3, mulberry32(seed)).forEach((id) => seen.add(id));
+    }
+    expect([...seen].sort()).toEqual(ids);
   });
 });

@@ -111,3 +111,17 @@ describe('SetupWizard Component', () => {
     expect(screen.getByRole('combobox')).toHaveValue('5');
   });
 });
+
+describe('SetupWizard with factions replaced by hirelings (Law A.6.5)', () => {
+  it('does not offer an excluded faction', () => {
+    const excluded = FACTIONS_DATA[0];
+    render(<SetupWizard excludedFactionIds={[excluded.id]} />);
+    expect(screen.queryByText(excluded.name)).not.toBeInTheDocument();
+    expect(screen.getByText(FACTIONS_DATA[1].name)).toBeInTheDocument();
+  });
+
+  it('offers every faction when nothing is excluded', () => {
+    render(<SetupWizard />);
+    FACTIONS_DATA.forEach((f) => expect(screen.getByText(f.name)).toBeInTheDocument());
+  });
+});

@@ -23,3 +23,27 @@ export function dealSuitMarkers(random: () => number = Math.random): Record<numb
   });
   return mapping;
 }
+
+// A.6.5 step 2: how many of the three hirelings are flipped to their Demoted side
+// (3 players: one, 4 players: two, 5 or more: all three; 2 players: none)
+export function demotedHirelingCount(playerCount: number): number {
+  if (playerCount >= 5) return 3;
+  if (playerCount === 4) return 2;
+  if (playerCount === 3) return 1;
+  return 0;
+}
+
+// Flip that many of the hirelings, chosen at random (Fisher-Yates); the order of the input is kept
+export function pickDemotedHirelings(
+  hirelingIds: readonly string[],
+  playerCount: number,
+  random: () => number = Math.random,
+): string[] {
+  const order = [...hirelingIds];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const demoted = new Set(order.slice(0, demotedHirelingCount(playerCount)));
+  return hirelingIds.filter((id) => demoted.has(id));
+}

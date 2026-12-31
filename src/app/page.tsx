@@ -32,6 +32,8 @@ const isGameSession = (value: unknown): value is IGameSession => {
   const session = value as Record<string, unknown>;
   if (!isStringArray(session.activeFactionIds)) return false;
   if (session.hirelings !== undefined && !isStringArray(session.hirelings)) return false;
+  if (session.demotedHirelings !== undefined && !isStringArray(session.demotedHirelings))
+    return false;
   if (session.landmarks !== undefined && !isStringArray(session.landmarks)) return false;
   return true;
 };
@@ -167,6 +169,7 @@ export default function Home() {
                             className="bg-purple-900/20 border border-purple-500/20 px-3 py-1.5 rounded-xl text-xs font-bold text-purple-200 hover:bg-purple-900/40 transition-colors"
                           >
                             {h?.name}
+                            {activeSession.demotedHirelings?.includes(hid) && ' (D)'}
                           </Link>
                         );
                       })}
