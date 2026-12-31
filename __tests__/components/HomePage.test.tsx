@@ -73,4 +73,41 @@ describe('Home page saved session (root_active_session)', () => {
     // saved state must be validated: a damaged list must not crash the page
     expect(() => render(<Home />)).not.toThrow();
   });
+
+  it('loads a session saved with hirelings before demotedHirelings existed', async () => {
+    localStorage.setItem(
+      'root_active_session',
+      JSON.stringify({
+        activeFactionIds: ['marquise', 'eyrie'],
+        hirelings: ['forest_patrol'],
+        startedAt: 1,
+      }),
+    );
+    render(<Home />);
+    expect(await screen.findByText('Live Game')).toBeInTheDocument();
+    expect(screen.getByText('Forest Patrol')).toBeInTheDocument();
+  });
+
+  it('marks a demoted hireling of the saved session and drops a damaged list', async () => {
+    localStorage.setItem(
+      'root_active_session',
+      JSON.stringify({
+        activeFactionIds: ['marquise', 'eyrie'],
+        hirelings: ['forest_patrol'],
+        demotedHirelings: ['forest_patrol'],
+        startedAt: 1,
+      }),
+    );
+    render(<Home />);
+    expect(await screen.findByText(/Forest Patrol \(D\)/)).toBeInTheDocument();
+  });
+
+  it('ignores a session whose demotedHirelings is not a list', () => {
+    localStorage.setItem(
+      'root_active_session',
+      JSON.stringify({ activeFactionIds: ['marquise'], demotedHirelings: 3, startedAt: 1 }),
+    );
+    render(<Home />);
+    expect(screen.queryByText('Live Game')).not.toBeInTheDocument();
+  });
 });
