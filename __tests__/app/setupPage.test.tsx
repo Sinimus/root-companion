@@ -78,14 +78,37 @@ describe('Setup page with hirelings', () => {
 
   it('hands the replaced factions to the Reach calculator as to the draft', () => {
     stage(4, 'calculator');
-    const names = screen.getAllByText(/\(Demoted\)/).length; // the map step shows the hirelings
-    expect(names).toBe(2);
+    const dealt = screen.getAllByText(/\(Demoted\)/).length; // the map step lists the 3 hirelings
+    expect(dealt).toBe(2);
+    const shown = HIRELINGS_DATA.filter((h) =>
+      screen.queryByText(new RegExp(`^${h.name}( \\(Demoted\\))?$`)),
+    );
+    expect(shown).toHaveLength(3);
+    const expected = new Set(
+      shown.flatMap((h) =>
+        h.replacesFaction === 'vagabond_1'
+          ? ['vagabond_1', 'vagabond_2']
+          : h.replacesFaction
+            ? [h.replacesFaction]
+            : [],
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: /SELECT FACTIONS/ }));
     const label = screen.getByRole('button', { name: /wizard excluded/ }).textContent ?? '';
-    const expected = HIRELINGS_DATA.filter((h) => h.replacesFaction).map((h) => h.replacesFaction);
     const listed = label.replace('wizard excluded:', '').split(',').filter(Boolean);
-    // Whatever hirelings were dealt, every faction handed over is one a hireling replaces
-    listed.forEach((id) => expect(['vagabond_2', ...expected]).toContain(id));
+    expect(new Set(listed)).toEqual(expected);
+  });
+
+  it('forgets landmarks of an earlier stage when they are switched off', () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByLabelText(/Include Landmarks/));
+    fireEvent.click(screen.getByRole('button', { name: /SET THE STAGE/ }));
+    fireEvent.click(screen.getByRole('button', { name: /BACK/ }));
+    fireEvent.click(screen.getByLabelText(/Include Landmarks/));
+    fireEvent.click(screen.getByRole('button', { name: /SET THE STAGE/ }));
+    fireEvent.click(screen.getByRole('button', { name: /PROCEED TO DRAFT/ }));
+    fireEvent.click(screen.getByRole('button', { name: /draft excluded/ }));
+    expect(savedSession().landmarks).toEqual([]);
   });
 
   it('saves no hirelings when they are switched off', () => {

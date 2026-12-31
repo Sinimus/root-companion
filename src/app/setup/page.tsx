@@ -93,6 +93,8 @@ export default function SetupPage() {
       const count = Math.random() > 0.5 ? 2 : 1;
       const shuffled = [...LANDMARKS_DATA].sort(() => Math.random() - 0.5).slice(0, count);
       setSelectedLandmarks(shuffled.map((l) => l.id));
+    } else {
+      setSelectedLandmarks([]);
     }
 
     setStep('map');
