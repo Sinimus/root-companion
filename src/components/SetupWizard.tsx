@@ -15,9 +15,14 @@ import { clsx } from 'clsx';
 interface Props {
   onFinish?: (factions: string[]) => void;
   playerCount?: number;
+  excludedFactionIds?: string[]; // Factions replaced by a hireling (Law A.6.5)
 }
 
-export function SetupWizard({ onFinish, playerCount: initialPlayerCount }: Props) {
+export function SetupWizard({
+  onFinish,
+  playerCount: initialPlayerCount,
+  excludedFactionIds = [],
+}: Props) {
   const [playerCount, setPlayerCount] = useState<number>(initialPlayerCount ?? 4);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -137,7 +142,7 @@ export function SetupWizard({ onFinish, playerCount: initialPlayerCount }: Props
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {FACTIONS_DATA.map((f) => {
+        {FACTIONS_DATA.filter((f) => !excludedFactionIds.includes(f.id)).map((f) => {
           const isSelected = selectedIds.has(f.id);
           return (
             <button

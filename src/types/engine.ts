@@ -76,6 +76,7 @@ export interface IGameSession {
   map?: string;
   suitMapping?: Record<number, Suit>;
   hirelings?: string[];
+  demotedHirelings?: string[]; // Subset of hirelings flipped to the Demoted side (Law A.6.5)
   landmarks?: string[];
   deck?: 'standard' | 'exiles';
   startedAt: number;
